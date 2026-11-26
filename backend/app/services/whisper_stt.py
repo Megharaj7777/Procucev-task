@@ -56,7 +56,7 @@ class WhisperSTTService(BaseSTTService):
             # Providing prompt biasing for Hindi / English code-mixing improves Whisper's Hinglish recognition
             data = {
                 "model": "whisper-large-v3",
-                "prompt": "Transcribe accurately including Hindi, English, and Hinglish sentences like: Yeh project bohot important hai, we should deploy it today.",
+                "prompt": "Transcribe accurately including Hindi, Kannada, English, Hinglish, and Kanglish sentences like: Ee project tumba important ide, we should deploy it today.",
                 "response_format": "json"
             }
             headers = {

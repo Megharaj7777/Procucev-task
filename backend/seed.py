@@ -38,6 +38,27 @@ SEED_DATA = [
         "duration": 14.5,
         "engine": "whisper_groq",
         "notes": "DevOps milestone"
+    },
+    {
+        "title": "Bangalore Team Sync (Kanglish)",
+        "content": "Namaskara everyone, ee assignment tumba important ide. Today we will complete the real-time transcription and deploy on cloud.",
+        "duration": 19.2,
+        "engine": "gemini",
+        "notes": "Bangalore engineering standup"
+    },
+    {
+        "title": "Kannada Speech Demo",
+        "content": "ನಮಸ್ಕಾರ, ನಿಮ್ಮ ಅಪ್ಲಿಕೇಶನ್ ತುಂಬಾ ಚೆನ್ನಾಗಿದೆ. Real-time transcription latency is very fast.",
+        "duration": 16.0,
+        "engine": "whisper_groq",
+        "notes": "Customer review in Kannada & English"
+    },
+    {
+        "title": "Tech Hiring Discussion (Kanglish)",
+        "content": "Interview dalli Kannada and English code-mixing check madtidini, model accuracy is impressive.",
+        "duration": 13.5,
+        "engine": "browser_webspeech",
+        "notes": "AI hiring evaluation"
     }
 ]
 

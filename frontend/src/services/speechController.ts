@@ -149,13 +149,15 @@ export class SpeechController {
     this.recognition.interimResults = true;
     
     // Choose speech recognition language hint
-    if (this.lang === 'hi') {
+    if (this.lang === 'kn' || this.lang === 'kn-en') {
+      this.recognition.lang = 'kn-IN';
+    } else if (this.lang === 'hi' || this.lang === 'hi-en') {
       this.recognition.lang = 'hi-IN';
     } else if (this.lang === 'en') {
-      this.recognition.lang = 'en-US';
+      this.recognition.lang = 'en-IN';
     } else {
-      // Default to Indian English / Hinglish or Hindi
-      this.recognition.lang = 'hi-IN';
+      // Default to Indian English / Multilingual
+      this.recognition.lang = 'en-IN';
     }
 
     let currentSessionText = '';

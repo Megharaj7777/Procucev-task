@@ -107,15 +107,20 @@ export function App() {
     if (language) {
       setDetectedLanguage(language);
     } else {
-      // Automatic Hinglish / Hindi / English detection
+      // Automatic Hinglish / Kanglish / Hindi / Kannada / English detection
       const hasDevanagari = /[\u0900-\u097F]/.test(text);
+      const hasKannada = /[\u0C80-\u0CFF]/.test(text);
       const hasLatin = /[a-zA-Z]/.test(text);
-      if (hasDevanagari && hasLatin) {
+      if (hasKannada && hasLatin) {
+        setDetectedLanguage('Kanglish (Kannada + English)');
+      } else if (hasKannada) {
+        setDetectedLanguage('Kannada (ಕನ್ನಡ)');
+      } else if (hasDevanagari && hasLatin) {
         setDetectedLanguage('Hinglish (Hindi + English)');
       } else if (hasDevanagari) {
         setDetectedLanguage('Hindi (Devanagari)');
       } else if (hasLatin) {
-        setDetectedLanguage('Hinglish / English');
+        setDetectedLanguage('Multilingual / Code-Mixed');
       }
     }
   }, []);

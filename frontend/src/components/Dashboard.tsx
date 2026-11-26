@@ -103,6 +103,12 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
   const getLanguageBadge = (lang: string) => {
     const lower = (lang || '').toLowerCase();
+    if (lower.includes('kanglish')) {
+      return 'bg-purple-500/15 text-purple-300 border-purple-500/30';
+    }
+    if (lower.includes('kannada')) {
+      return 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30';
+    }
     if (lower.includes('hinglish') || lower.includes('mixed')) {
       return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
     }
@@ -143,6 +149,16 @@ export const Dashboard: React.FC<DashboardProps> = ({
               All
             </button>
             <button
+              onClick={() => handleFilterTab('kn-en')}
+              className={`px-3 py-1.5 rounded-lg transition-colors ${
+                activeLangTab === 'kn-en'
+                  ? 'bg-purple-600 text-white'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Kanglish
+            </button>
+            <button
               onClick={() => handleFilterTab('hi-en')}
               className={`px-3 py-1.5 rounded-lg transition-colors ${
                 activeLangTab === 'hi-en'
@@ -151,6 +167,16 @@ export const Dashboard: React.FC<DashboardProps> = ({
               }`}
             >
               Hinglish
+            </button>
+            <button
+              onClick={() => handleFilterTab('kn')}
+              className={`px-3 py-1.5 rounded-lg transition-colors ${
+                activeLangTab === 'kn'
+                  ? 'bg-fuchsia-600 text-white'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Kannada
             </button>
             <button
               onClick={() => handleFilterTab('hi')}

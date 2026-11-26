@@ -26,6 +26,21 @@ async def test_language_detection():
     assert "Hinglish" in label or "Multilingual" in label
     assert code == "hi-en"
 
+    # Pure Kannada
+    label, code, stats = analyze_multilingual_content("ನಮಸ್ಕಾರ, ನೀವು ಹೇಗಿದ್ದೀರಾ?")
+    assert "Kannada" in label
+    assert code == "kn"
+
+    # Multilingual / Kanglish (Kannada Script + English)
+    label, code, stats = analyze_multilingual_content("ನಮಸ್ಕಾರ, this is a real-time speech test.")
+    assert "Kanglish" in label
+    assert code == "kn-en"
+
+    # Multilingual / Kanglish (Romanized Kannada + English)
+    label, code, stats = analyze_multilingual_content("Namaskara everyone, ee project tumba important ide, please test properly.")
+    assert "Kanglish" in label
+    assert code == "kn-en"
+
 @pytest.mark.asyncio
 async def test_crud_lifecycle():
     await init_db()

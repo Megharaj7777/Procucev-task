@@ -116,7 +116,9 @@ export const AudioRecorder: React.FC<AudioRecorderProps> = ({
             disabled={isRecording}
             className="bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-lg px-3 py-2 font-medium focus:outline-none focus:border-indigo-500 disabled:opacity-50"
           >
+            <option value="kn-en">Kanglish (Kannada + English)</option>
             <option value="hi-en">Hinglish (Hindi + English)</option>
+            <option value="kn">Kannada (ಕನ್ನಡ)</option>
             <option value="hi">Hindi (हिन्दी)</option>
             <option value="en">English</option>
           </select>
@@ -222,22 +224,28 @@ export const AudioRecorder: React.FC<AudioRecorderProps> = ({
         </span>
         <div className="mt-2 flex flex-wrap gap-2">
           <button
+            onClick={() => onTranscriptUpdate("Namaskara everyone, ee project tumba important ide, let's complete this deployment today.", true, "Kanglish (Code-Mixed)")}
+            className="text-xs px-2.5 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 text-purple-300 border border-purple-800/40 transition-colors text-left"
+          >
+            "Namaskara, ee project tumba important ide, let's complete today." (Kanglish)
+          </button>
+          <button
+            onClick={() => onTranscriptUpdate("ನಮಸ್ಕಾರ, ನೀವು ಹೇಗಿದ್ದೀರಾ? Welcome to Kannada speech transcription.", true, "Kanglish (Kannada + English)")}
+            className="text-xs px-2.5 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 text-purple-300 border border-purple-800/40 transition-colors text-left"
+          >
+            "ನಮಸ್ಕಾರ, ನೀವು ಹೇಗಿದ್ದೀರಾ? Welcome to transcription." (ಕನ್ನಡ + Eng)
+          </button>
+          <button
             onClick={() => onTranscriptUpdate("Namaste everyone, aaj hum machine learning architecture discuss karenge.", true, "Hinglish (Hindi + English)")}
             className="text-xs px-2.5 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 transition-colors text-left"
           >
-            "Namaste everyone, aaj hum ML architecture discuss karenge."
+            "Namaste everyone, aaj hum ML architecture discuss karenge." (Hinglish)
           </button>
           <button
             onClick={() => onTranscriptUpdate("Yeh project bohot important hai, we will deploy it on cloud today.", true, "Hinglish (Code-Mixed)")}
             className="text-xs px-2.5 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 transition-colors text-left"
           >
             "Yeh project bohot important hai, we will deploy it on cloud today."
-          </button>
-          <button
-            onClick={() => onTranscriptUpdate("नमस्ते, आप कैसे हैं? Let's check real-time speech transcription.", true, "Hinglish (Hindi + English)")}
-            className="text-xs px-2.5 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 transition-colors text-left"
-          >
-            "नमस्ते, आप कैसे हैं? Let's check real-time transcription."
           </button>
         </div>
       </div>

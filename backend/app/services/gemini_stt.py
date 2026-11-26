@@ -50,9 +50,9 @@ class GeminiSTTService(BaseSTTService):
             
             prompt = (
                 "You are an expert real-time Speech-to-Text transcriber specialized in Indian multilingual speech "
-                "(Hindi, English, and code-mixed Hinglish). Transcribe the spoken words in the audio precisely. "
-                "Retain English words in English alphabet, and transcribe Hindi either in natural phonetic script "
-                "or Devanagari matching the speaker's natural flow. Output ONLY the verbatim transcribed words, "
+                "(Hindi, Kannada, English, and code-mixed Hinglish & Kanglish). Transcribe the spoken words in the audio precisely. "
+                "Retain English words in English alphabet, and transcribe Hindi / Kannada either in natural phonetic script "
+                "or Kannada/Devanagari script matching the speaker's natural flow. Output ONLY the verbatim transcribed words, "
                 "nothing else. No intro, no quotes, no explanations."
             )
 

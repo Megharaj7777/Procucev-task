@@ -8,10 +8,13 @@ Built for the **Procucev AI Tech Hiring Assignment**.
 
 ## 🌟 Key Features
 
-1. **Real-time Multilingual Speech-to-Text (Hinglish / Hindi / English)**:
+1. **Real-time Multilingual Speech-to-Text (Hinglish / Kanglish / Hindi / Kannada / English)**:
    - Streams audio chunks in real-time with live waveform visualization and sub-second feedback.
-   - Accurately captures code-mixing sentences (e.g., *"Good morning team, aaj hum machine learning architecture discuss karenge."*).
-   - Dynamic language composition analysis: detects and classifies tokens into Devanagari Hindi, Latin English, and code-mixed Hinglish.
+   - Accurately captures code-mixing sentences:
+     - **Hinglish**: *"Good morning team, aaj hum machine learning architecture discuss karenge."*
+     - **Kanglish**: *"Namaskara everyone, ee project tumba important ide, let's complete this deployment today."*
+     - **Kannada Script + English**: *"ನಮಸ್ಕಾರ, ನಿಮ್ಮ ಅಪ್ಲಿಕೇಶನ್ ತುಂಬಾ ಚೆನ್ನಾಗಿದೆ. Real-time transcription is fast."*
+   - Dynamic language composition analysis: classifies tokens into Devanagari Hindi, Kannada script, Latin English, Hinglish, and Kanglish.
 
 2. **Pluggable Speech-to-Text Architecture**:
    - **Google Gemini Live / Multimodal Audio API**: High-accuracy Indian multilingual & Hinglish understanding.
