@@ -207,8 +207,11 @@ export class SpeechController {
 
   private async startWebSocketStream(): Promise<void> {
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const host = window.location.host;
-    const wsUrl = `${protocol}//${host}/ws/transcribe?engine=${encodeURIComponent(this.engine)}&lang=${encodeURIComponent(this.lang)}`;
+    // If frontend is loaded directly from dashboard-service (port 8002), connect speech websocket directly to speech-service (port 8001)
+    const targetHost = window.location.port === '8002'
+      ? `${window.location.hostname}:8001`
+      : window.location.host;
+    const wsUrl = `${protocol}//${targetHost}/ws/transcribe?engine=${encodeURIComponent(this.engine)}&lang=${encodeURIComponent(this.lang)}`;
 
     return new Promise((resolve, reject) => {
       try {
