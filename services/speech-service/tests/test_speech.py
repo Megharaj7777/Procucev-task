@@ -41,3 +41,4 @@ async def test_audio_job_queue_and_centrifugo():
     # Test Centrifugo publish
     res = await centrifugo_manager.publish("transcriptions:test_1", {"type": "test"})
     assert isinstance(res, bool)
+
