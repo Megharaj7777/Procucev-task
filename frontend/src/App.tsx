@@ -21,6 +21,7 @@ import type {
   TranscriptionUpdatePayload,
 } from './types';
 import { CheckCircle2, AlertCircle, Info } from 'lucide-react';
+import { centrifugoClient } from './services/centrifugoClient';
 
 export function App() {
   const [activeTab, setActiveTab] = useState<'transcriber' | 'dashboard'>('transcriber');
@@ -99,6 +100,20 @@ export function App() {
   useEffect(() => {
     loadTranscriptions();
     loadStats();
+
+    // Initialize Centrifugo Real-Time Messaging Client
+    centrifugoClient.init();
+
+    // Subscribe to Centrifugo dashboard:events channel for instant real-time sync across microservices
+    const unsubscribe = centrifugoClient.subscribeToDashboardEvents((event) => {
+      console.log('Real-time Centrifugo event received:', event);
+      loadTranscriptions();
+      loadStats();
+    });
+
+    return () => {
+      unsubscribe();
+    };
   }, [loadTranscriptions, loadStats]);
 
   // Live Speech callbacks

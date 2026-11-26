@@ -16,6 +16,8 @@ from app.schemas import (
     TranscriptionListResponse
 )
 from app.services.language_detect import analyze_multilingual_content
+from app.services.redis_manager import redis_manager
+from app.services.centrifugo_manager import centrifugo_manager
 
 router = APIRouter(prefix="/api/transcriptions", tags=["transcriptions"])
 
@@ -31,7 +33,13 @@ async def list_transcriptions(
 ):
     """
     List all transcriptions with search, filter, pagination, and sorting.
+    Cached in Redis with TTL 30 seconds.
     """
+    cache_key = f"cache:transcriptions:list:{page}:{limit}:{search or ''}:{language or ''}:{sort_by}:{order}"
+    cached = await redis_manager.get_cache(cache_key)
+    if cached:
+        return TranscriptionListResponse(**cached)
+
     query = select(Transcription)
 
     if search and search.strip():
@@ -68,13 +76,18 @@ async def list_transcriptions(
 
     total_pages = (total + limit - 1) // limit if total > 0 else 1
 
-    return TranscriptionListResponse(
+    resp_obj = TranscriptionListResponse(
         items=items,
         total=total,
         page=page,
         limit=limit,
         total_pages=total_pages
     )
+
+    # Save to Redis Cache (TTL: 30s)
+    await redis_manager.set_cache(cache_key, resp_obj.model_dump(mode='json'), ttl=30)
+
+    return resp_obj
 
 @router.get("/{transcription_id}", response_model=TranscriptionResponse)
 async def get_transcription(
@@ -152,6 +165,14 @@ async def create_transcription(
     db.add(new_record)
     await db.commit()
     await db.refresh(new_record)
+
+    # Invalidate Redis Caches and Publish Real-time Event via Centrifugo
+    await redis_manager.invalidate_pattern("cache:*")
+    await centrifugo_manager.publish("dashboard:events", {
+        "event": "created",
+        "record": new_record.to_dict()
+    })
+
     return new_record
 
 @router.put("/{transcription_id}", response_model=TranscriptionResponse)
@@ -209,6 +230,14 @@ async def update_transcription(
 
     await db.commit()
     await db.refresh(item)
+
+    # Invalidate Redis Caches and Publish Update Event via Centrifugo
+    await redis_manager.invalidate_pattern("cache:*")
+    await centrifugo_manager.publish("dashboard:events", {
+        "event": "updated",
+        "record": item.to_dict()
+    })
+
     return item
 
 @router.delete("/{transcription_id}", status_code=status.HTTP_200_OK)
@@ -237,6 +266,14 @@ async def delete_transcription(
 
     await db.delete(item)
     await db.commit()
+
+    # Invalidate Redis Caches and Publish Delete Event via Centrifugo
+    await redis_manager.invalidate_pattern("cache:*")
+    await centrifugo_manager.publish("dashboard:events", {
+        "event": "deleted",
+        "id": transcription_id
+    })
+
     return {"message": "Transcription deleted successfully", "id": transcription_id}
 
 @router.get("/{transcription_id}/audio")

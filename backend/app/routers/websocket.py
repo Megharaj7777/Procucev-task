@@ -10,6 +10,8 @@ from app.database import AsyncSessionLocal
 from app.models import Transcription
 from app.services.stt_manager import STTManager
 from app.services.language_detect import analyze_multilingual_content
+from app.services.redis_manager import redis_manager
+from app.services.centrifugo_manager import centrifugo_manager
 from app.config import settings
 
 logger = logging.getLogger(__name__)
@@ -66,14 +68,24 @@ async def websocket_realtime_transcription(
                     partial_text = result.get("text", "")
                     if partial_text and not result.get("error"):
                         accumulated_text = partial_text
-                        await websocket.send_text(json.dumps({
+                        msg_payload = {
                             "type": "partial",
                             "session_id": session_id,
                             "text": partial_text,
                             "language": result.get("language", "Multilingual"),
                             "language_code": result.get("language_code", "hi-en"),
                             "is_final": False
-                        }))
+                        }
+                        # Send to direct websocket
+                        await websocket.send_text(json.dumps(msg_payload))
+                        # Publish to Centrifugo channel for real-time pub/sub subscribers
+                        await centrifugo_manager.publish(f"transcriptions:{session_id}", msg_payload)
+                        # Record event in Redis queue
+                        await redis_manager.enqueue_job("queue:audio_events", {
+                            "session_id": session_id,
+                            "text": partial_text,
+                            "timestamp": time.time()
+                        })
 
             # Control message (JSON)
             elif "text" in message and message["text"]:
@@ -111,7 +123,7 @@ async def websocket_realtime_transcription(
                                 await db.commit()
                                 await db.refresh(record)
 
-                                await websocket.send_text(json.dumps({
+                                saved_payload = {
                                     "type": "saved",
                                     "session_id": session_id,
                                     "id": record.id,
@@ -121,7 +133,14 @@ async def websocket_realtime_transcription(
                                     "duration": record.duration,
                                     "word_count": record.word_count,
                                     "is_final": True
-                                }))
+                                }
+                                await websocket.send_text(json.dumps(saved_payload))
+                                await centrifugo_manager.publish(f"transcriptions:{session_id}", saved_payload)
+                                await redis_manager.invalidate_pattern("cache:*")
+                                await centrifugo_manager.publish("dashboard:events", {
+                                    "event": "created",
+                                    "record": record.to_dict()
+                                })
 
                     elif action == "stop":
                         # Finalize recording and transcribe full audio
@@ -177,7 +196,7 @@ async def websocket_realtime_transcription(
                                 await db.commit()
                                 await db.refresh(record)
 
-                                await websocket.send_text(json.dumps({
+                                final_payload = {
                                     "type": "final",
                                     "id": record.id,
                                     "session_id": session_id,
@@ -187,7 +206,17 @@ async def websocket_realtime_transcription(
                                     "duration": record.duration,
                                     "word_count": record.word_count,
                                     "is_final": True
-                                }))
+                                }
+                                # 1. Send via direct websocket
+                                await websocket.send_text(json.dumps(final_payload))
+                                # 2. Publish completion to Centrifugo session channel
+                                await centrifugo_manager.publish(f"transcriptions:{session_id}", final_payload)
+                                # 3. Invalidate Redis Caches and broadcast to dashboard channel
+                                await redis_manager.invalidate_pattern("cache:*")
+                                await centrifugo_manager.publish("dashboard:events", {
+                                    "event": "created",
+                                    "record": record.to_dict()
+                                })
                         else:
                             await websocket.send_text(json.dumps({
                                 "type": "final",

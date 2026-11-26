@@ -8,73 +8,91 @@ Built for the **Procucev AI Tech Hiring Assignment**.
 
 ## 🌟 Key Features
 
-1. **Real-time Multilingual Speech-to-Text (Hinglish / Kanglish / Hindi / Kannada / English)**:
+1. **Real-time Multilingual Speech-to-Text (Kanglish / Hinglish / Kannada / Hindi / English)**:
    - Streams audio chunks in real-time with live waveform visualization and sub-second feedback.
    - Accurately captures code-mixing sentences:
-     - **Hinglish**: *"Good morning team, aaj hum machine learning architecture discuss karenge."*
      - **Kanglish**: *"Namaskara everyone, ee project tumba important ide, let's complete this deployment today."*
-     - **Kannada Script + English**: *"ನಮಸ್ಕಾರ, ನಿಮ್ಮ ಅಪ್ಲಿಕೇಶನ್ ತುಂಬಾ ಚೆನ್ನಾಗಿದೆ. Real-time transcription is fast."*
-   - Dynamic language composition analysis: classifies tokens into Devanagari Hindi, Kannada script, Latin English, Hinglish, and Kanglish.
+     - **Hinglish**: *"Good morning team, aaj hum machine learning architecture discuss karenge."*
+     - **Kannada Script**: *"ನಮಸ್ಕಾರ, ನಿಮ್ಮ ಅಪ್ಲಿಕೇಶನ್ ತುಂಬಾ ಚೆನ್ನಾಗಿದೆ. Real-time transcription is fast."*
+   - Dynamic script and token composition analysis classifying Indic and Latin speech.
 
-2. **Pluggable Speech-to-Text Architecture**:
-   - **Google Gemini Live / Multimodal Audio API**: High-accuracy Indian multilingual & Hinglish understanding.
-   - **Open-Source Whisper Large-v3 (via Groq/Local)**: Hosted open-source model with ultra-fast latency.
-   - **Browser Web Speech API Fallback**: Instant client-side speech recognition with zero API key configuration needed.
+2. **Dual Microservice Architecture (Shared Relational Database)**:
+   - **Microservice 1 (`speech-service`, Port 8001)**: Real-time audio streaming, chunk ingestion, Gemini/Whisper STT workers, and Redis event queue processing.
+   - **Microservice 2 (`dashboard-service`, Port 8002)**: Full CRUD operations, search, filters, pagination, and analytics.
+   - Both services share the same **PostgreSQL 16** relational database (`transcriptions` table).
 
-3. **Relational Database & Full CRUD Dashboard**:
-   - **Create**: Live microphone stream recording sessions or manual entry modal.
-   - **Read**: Search by keyword, filter by language tag (Hinglish/Hindi/English), multi-column sorting (Date, Duration, Word count), and pagination.
-   - **Update**: In-place modal editing of transcription content, title, tags, and notes with automatic word count recalculation.
-   - **Delete**: Record deletion with confirmation and automated audio cleanup.
-   - **Export**: One-click export of transcripts to JSON, CSV, or TXT.
+3. **Centrifugo Real-Time Messaging Gateway**:
+   - Centrifugo v5 broker connects frontend and microservices via WebSockets / SSE.
+   - Publishes partial interim speech tokens directly to `transcriptions:<session_id>`.
+   - Broadcasts database mutation events (`created`, `updated`, `deleted`) to `dashboard:events` for instant multi-tab sync without page reloads.
 
-4. **Production Architecture**:
-   - **Backend**: FastAPI (Python), Async SQLAlchemy 2.0, WebSockets, Pydantic v2.
-   - **Database**: PostgreSQL (Docker / Cloud) with seamless fallback to SQLite (`aiosqlite`) for zero-setup local development.
-   - **Frontend**: React 19, TypeScript, Vite, Tailwind CSS v4, Lucide Icons, Web Audio API Analyser.
-   - **Deployment**: Single-container multi-stage Docker build and Docker Compose with PostgreSQL.
+4. **Distributed Caching & Event Queuing (Redis 7)**:
+   - **Caching Layer**: Sub-millisecond cached responses for dashboard metrics (`/api/stats`, TTL 60s) and frequent search queries, with automatic cache invalidation upon record mutations.
+   - **Event Queue Layer**: Async audio job ingestion stream and background task queue (`queue:audio_jobs`, `queue:audio_events`).
+
+5. **Production Docker Orchestration**:
+   - `docker-compose.yml` orchestrates PostgreSQL 16, Redis 7, Centrifugo v5, `speech-service`, `dashboard-service`, and the Unified Frontend Gateway.
 
 ---
 
-## 🏗️ Architecture
+## 🏗️ Architecture Diagram
 
 ```mermaid
 flowchart TD
-    subgraph Client["Frontend (React 19 + TypeScript + Tailwind CSS)"]
-        Mic["Microphone Input (MediaRecorder / Web Audio)"]
-        Visualizer["Real-time Waveform Canvas"]
-        LiveBox["Streaming Transcript Preview"]
-        Dashboard["CRUD History Dashboard & Search"]
+    subgraph Clients["Frontend Clients (React 19 + TypeScript)"]
+        UI["Web UI Dashboard & Audio Visualizer"]
+        CentClient["Centrifuge-JS Client (WebSocket / SSE)"]
     end
 
-    subgraph Server["FastAPI Backend (Python 3)"]
-        WS["WebSocket Endpoint (/ws/transcribe)"]
-        REST["REST API Endpoints (/api/transcriptions, /api/stats)"]
-        LangDetector["Multilingual & Hinglish Token Classifier"]
-        
-        subgraph Engines["STT Engine Layer"]
-            Gemini["Gemini Live Multimodal STT"]
-            Whisper["Whisper Large-v3 Open-Source"]
-            WebSpeech["Browser Native Engine"]
-        end
+    subgraph MessagingGateway["Real-Time Gateway (Centrifugo v5, Port 8000)"]
+        Centrifugo["Centrifugo Message Broker
+        • Client Subscriptions
+        • Channel Multiplexing
+        • Real-Time Broadcasts"]
     end
 
-    subgraph Storage["Relational Database"]
-        DB[(PostgreSQL / SQLite)]
-        Uploads[Local Audio Storage]
+    subgraph Service1["Microservice 1: Speech Service (Port 8001)"]
+        STT_API["Audio Ingestion Endpoint"]
+        STT_Workers["STT Inference Workers:
+        • Gemini Live Multimodal
+        • Whisper Large-v3
+        • Language & Script Classifier (Kanglish/Hinglish)"]
     end
 
-    Mic -->|Audio Chunks| WS
-    Mic -->|Audio Level| Visualizer
-    WS --> Engines
-    Engines --> LangDetector
-    LangDetector --> WS
-    WS -->|Partial & Final Transcripts| LiveBox
-    LiveBox -->|Save Action| REST
-    Dashboard -->|GET / PUT / DELETE| REST
-    REST --> DB
-    WS --> Uploads
-    REST --> DB
+    subgraph Service2["Microservice 2: Dashboard Service (Port 8002)"]
+        CRUD_API["CRUD REST Endpoints (/api/transcriptions)"]
+        Stats_Engine["Analytics & Metrics Engine"]
+    end
+
+    subgraph QueueCache["Queue & Cache Layer (Redis 7)"]
+        RedisCache[("Redis Cache:
+        • Stats Summary (TTL: 60s)
+        • Query Cache")]
+        EventQueue[("Redis Event Queue:
+        • queue:audio_jobs
+        • queue:audio_events")]
+    end
+
+    subgraph Database["Persistence Layer"]
+        Postgres[("Shared PostgreSQL 16 DB:
+        • transcriptions Table
+        • Connection Pooling (asyncpg)")]
+    end
+
+    %% Audio & Live Stream Dataflow
+    UI -->|1. Stream Audio WebM/PCM| STT_API
+    STT_API -->|2. Push to Processing Queue| EventQueue
+    EventQueue -->|3. Consume & Infer| STT_Workers
+    STT_Workers -->|4. Interim Tokens via HTTP API| Centrifugo
+    Centrifugo -->|5. Instant Sub-second Push| CentClient
+
+    %% Database & Management Dataflow
+    STT_Workers -->|6. Persist Completed Audio| Postgres
+    CRUD_API -->|7. Read/Write/Update/Delete| Postgres
+    CRUD_API -->|8. Check / Invalidate Cache| RedisCache
+    Stats_Engine -->|9. Cached Analytics Query| RedisCache
+    CRUD_API -->|10. Broadcast Change Event| Centrifugo
+    Centrifugo -->|11. Instant Dashboard Auto-Sync| CentClient
 ```
 
 ---
@@ -153,18 +171,42 @@ Open **`http://localhost:8000`** in your browser. The single FastAPI server serv
 
 ---
 
-## 🐳 Docker & Docker Compose (PostgreSQL)
+## 🐳 Docker Compose Multi-Service Orchestration
 
-Run the full stack with **PostgreSQL** database in a single command:
+Run the complete microservices ecosystem in a single command:
 
 ```bash
-# Start PostgreSQL and App container
 docker compose up --build
 ```
 
-- Web App: `http://localhost:8000`
-- PostgreSQL: `localhost:5432` (User: `postgres`, Password: `postgrespassword`)
-- API Docs (Swagger): `http://localhost:8000/docs`
+### Services & Ports:
+| Service | Role | Internal / External Port |
+| :--- | :--- | :--- |
+| **`postgres`** | Shared PostgreSQL 16 Database | `5432` |
+| **`redis`** | Cache & Event Queuing Engine | `6379` |
+| **`centrifugo`** | Real-time WebSocket Messaging Gateway | `8000` |
+| **`speech-service`** | Microservice 1: Audio Ingestion & STT Workers | `8001` |
+| **`dashboard-service`**| Microservice 2: CRUD, Analytics & Cache Manager | `8002` |
+| **`app`** | Unified Full-Stack Gateway & Frontend | `8080` (or `8000` locally) |
+
+---
+
+## ⚡ Running Microservices Locally (Development Mode)
+
+If you prefer running without Docker:
+```bash
+# 1. Microservice 1: Speech Service (Port 8001)
+cd services/speech-service
+python main.py
+
+# 2. Microservice 2: Dashboard Service (Port 8002)
+cd services/dashboard-service
+python main.py
+
+# 3. Or Run the Unified Full-Stack Server (Port 8000)
+cd backend
+python -m uvicorn app.main:app --port 8000 --reload
+```
 
 ---
 

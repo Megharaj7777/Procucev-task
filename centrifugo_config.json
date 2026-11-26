@@ -1,0 +1,27 @@
+{
+  "token_hmac_secret_key": "my_centrifugo_secret_token_hmac_key",
+  "api_key": "my_centrifugo_api_key_procucev",
+  "admin_password": "admin_password_procucev",
+  "admin_secret": "admin_secret_procucev",
+  "allowed_origins": ["*"],
+  "allow_anonymous_connect_without_token": true,
+  "client_anonymous": true,
+  "namespaces": [
+    {
+      "name": "transcriptions",
+      "allow_subscribe_for_client": true,
+      "allow_publish_for_client": false,
+      "presence": true,
+      "history_size": 20,
+      "history_ttl": "300s"
+    },
+    {
+      "name": "dashboard",
+      "allow_subscribe_for_client": true,
+      "allow_publish_for_client": false,
+      "presence": true,
+      "history_size": 50,
+      "history_ttl": "600s"
+    }
+  ]
+}

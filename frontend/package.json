@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
+    "centrifuge": "^5.8.0",
     "clsx": "^2.1.1",
     "lucide-react": "^1.81.0",
     "react": "^19.3.1",

@@ -1,14 +1,15 @@
 version: '3.8'
 
 services:
-  db:
+  # 1. Shared Relational Database
+  postgres:
     image: postgres:16-alpine
     container_name: procucev_postgres
     restart: always
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgrespassword
-      POSTGRES_DB: procucev_transcriptions
+      POSTGRES_DB: procucev_shared_db
     ports:
       - "5432:5432"
     volumes:
@@ -19,25 +20,98 @@ services:
       timeout: 5s
       retries: 5
 
-  app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: procucev_stt_app
+  # 2. Redis Distributed Cache & Event Queue
+  redis:
+    image: redis:7-alpine
+    container_name: procucev_redis
     restart: always
     ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # 3. Centrifugo Real-time Messaging Gateway
+  centrifugo:
+    image: centrifugo/centrifugo:v5
+    container_name: procucev_centrifugo
+    restart: always
+    volumes:
+      - ./centrifugo_config.json:/centrifugo/config.json
+    command: centrifugo -c config.json
+    ports:
       - "8000:8000"
+
+  # 4. Microservice 1: Speech Ingestion & STT Workers
+  speech-service:
+    build:
+      context: .
+      dockerfile: services/speech-service/Dockerfile
+    container_name: procucev_speech_service
+    restart: always
+    ports:
+      - "8001:8001"
     environment:
-      - DATABASE_URL=postgresql+asyncpg://postgres:postgrespassword@db:5432/procucev_transcriptions
+      - DATABASE_URL=postgresql+asyncpg://postgres:postgrespassword@postgres:5432/procucev_shared_db
+      - REDIS_URL=redis://redis:6379/0
+      - CENTRIFUGO_API_URL=http://centrifugo:8000/api
+      - CENTRIFUGO_API_KEY=my_centrifugo_api_key_procucev
       - DEFAULT_STT_ENGINE=gemini
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
       - GROQ_API_KEY=${GROQ_API_KEY:-}
     depends_on:
-      db:
+      postgres:
         condition: service_healthy
-    volumes:
-      - uploads_data:/app/uploads
+      redis:
+        condition: service_healthy
+
+  # 5. Microservice 2: Dashboard & CRUD Management
+  dashboard-service:
+    build:
+      context: .
+      dockerfile: services/dashboard-service/Dockerfile
+    container_name: procucev_dashboard_service
+    restart: always
+    ports:
+      - "8002:8002"
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://postgres:postgrespassword@postgres:5432/procucev_shared_db
+      - REDIS_URL=redis://redis:6379/0
+      - CENTRIFUGO_API_URL=http://centrifugo:8000/api
+      - CENTRIFUGO_API_KEY=my_centrifugo_api_key_procucev
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # 6. Unified Frontend & Single-Port Gateway
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: procucev_unified_gateway
+    restart: always
+    ports:
+      - "8080:8000"
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://postgres:postgrespassword@postgres:5432/procucev_shared_db
+      - REDIS_URL=redis://redis:6379/0
+      - CENTRIFUGO_API_URL=http://centrifugo:8000/api
+      - CENTRIFUGO_API_KEY=my_centrifugo_api_key_procucev
+      - DEFAULT_STT_ENGINE=gemini
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
 
 volumes:
   postgres_data:
-  uploads_data:
+  redis_data:

@@ -8,12 +8,18 @@ from fastapi.responses import FileResponse
 from app.config import settings
 from app.database import init_db
 from app.routers import transcriptions, stats, websocket
+from app.services.redis_manager import redis_manager
+from app.services.centrifugo_manager import centrifugo_manager
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Initialize DB tables on application startup
     await init_db()
+    # Connect to Redis Cache & Event Queuing
+    await redis_manager.connect()
     yield
+    # Cleanup connections
+    await redis_manager.close()
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -43,7 +49,9 @@ async def health_check():
         "status": "healthy",
         "service": settings.APP_NAME,
         "version": settings.APP_VERSION,
-        "default_stt_engine": settings.DEFAULT_STT_ENGINE
+        "default_stt_engine": settings.DEFAULT_STT_ENGINE,
+        "redis_connected": redis_manager.is_connected,
+        "centrifugo_url": centrifugo_manager.api_url
     }
 
 # Serve frontend build in production if available

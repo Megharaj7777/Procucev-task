@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 from app.database import get_db
 from app.models import Transcription
 from app.schemas import StatsResponse
+from app.services.redis_manager import redis_manager
 
 router = APIRouter(prefix="/api/stats", tags=["stats"])
 
@@ -12,7 +13,13 @@ router = APIRouter(prefix="/api/stats", tags=["stats"])
 async def get_dashboard_stats(db: AsyncSession = Depends(get_db)):
     """
     Returns aggregated metrics for the dashboard overview.
+    Cached in Redis with TTL 60 seconds.
     """
+    cache_key = "cache:stats:summary"
+    cached = await redis_manager.get_cache(cache_key)
+    if cached:
+        return StatsResponse(**cached)
+
     # Total counts and sums
     total_query = select(
         func.count(Transcription.id),
@@ -44,7 +51,7 @@ async def get_dashboard_stats(db: AsyncSession = Depends(get_db)):
     recent_res = await db.execute(recent_query)
     recent_count = recent_res.scalar_one()
 
-    return StatsResponse(
+    response_data = StatsResponse(
         total_transcriptions=total_count,
         total_duration_seconds=round(total_duration, 2),
         total_words=total_words,
@@ -52,3 +59,8 @@ async def get_dashboard_stats(db: AsyncSession = Depends(get_db)):
         engine_counts=engine_counts,
         recent_activity_count=recent_count
     )
+
+    # Store in Redis Cache with TTL 60 seconds
+    await redis_manager.set_cache(cache_key, response_data.model_dump(), ttl=60)
+
+    return response_data
