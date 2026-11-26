@@ -105,13 +105,28 @@ async def create_transcription(
     content = payload.content.strip() if payload.content else ""
     words = len(re.findall(r'\b\w+\b', content)) if content else 0
     
-    # Auto detect language if not explicitly provided
+    # Auto detect language and code accurately
     lang_label = payload.language
     lang_code = payload.language_code
-    if not lang_label or lang_label == "Multilingual (Hindi-English)":
+
+    if not lang_label or "multilingual" in lang_label.lower():
         detected_label, detected_code, _ = analyze_multilingual_content(content)
         lang_label = detected_label
         lang_code = detected_code
+    elif not lang_code:
+        label_lower = lang_label.lower()
+        if "kanglish" in label_lower:
+            lang_code = "kn-en"
+        elif "kannada" in label_lower:
+            lang_code = "kn"
+        elif "hinglish" in label_lower:
+            lang_code = "hi-en"
+        elif "hindi" in label_lower:
+            lang_code = "hi"
+        elif "english" in label_lower:
+            lang_code = "en"
+        else:
+            _, lang_code, _ = analyze_multilingual_content(content)
 
     # Generate a sensible default title if none provided
     title = payload.title
@@ -172,6 +187,17 @@ async def update_transcription(
 
     if payload.language is not None:
         item.language = payload.language
+        label_lower = payload.language.lower()
+        if "kanglish" in label_lower:
+            item.language_code = "kn-en"
+        elif "kannada" in label_lower:
+            item.language_code = "kn"
+        elif "hinglish" in label_lower:
+            item.language_code = "hi-en"
+        elif "hindi" in label_lower:
+            item.language_code = "hi"
+        elif "english" in label_lower:
+            item.language_code = "en"
     if payload.language_code is not None:
         item.language_code = payload.language_code
     if payload.notes is not None:

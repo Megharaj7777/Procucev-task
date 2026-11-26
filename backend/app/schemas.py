@@ -5,8 +5,8 @@ from datetime import datetime
 class TranscriptionBase(BaseModel):
     title: Optional[str] = "Untitled Transcription"
     content: str
-    language: Optional[str] = "Multilingual (Hindi-English)"
-    language_code: Optional[str] = "hi-en"
+    language: Optional[str] = None
+    language_code: Optional[str] = None
     duration: Optional[float] = 0.0
     word_count: Optional[int] = None
     engine: Optional[str] = "gemini"

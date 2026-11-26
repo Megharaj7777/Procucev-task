@@ -117,10 +117,10 @@ export const AudioRecorder: React.FC<AudioRecorderProps> = ({
             className="bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-lg px-3 py-2 font-medium focus:outline-none focus:border-indigo-500 disabled:opacity-50"
           >
             <option value="kn-en">Kanglish (Kannada + English)</option>
+            <option value="kn">Kannada Script (ಕನ್ನಡ)</option>
             <option value="hi-en">Hinglish (Hindi + English)</option>
-            <option value="kn">Kannada (ಕನ್ನಡ)</option>
-            <option value="hi">Hindi (हिन्दी)</option>
-            <option value="en">English</option>
+            <option value="hi">Hindi Script (हिन्दी)</option>
+            <option value="en">English (Global / Indian)</option>
           </select>
         </div>
       </div>

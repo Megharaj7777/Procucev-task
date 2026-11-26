@@ -16,13 +16,14 @@ DISTINCT_HINGLISH_WORDS = {
 
 # Unambiguous Kannada romanized words (Kanglish)
 DISTINCT_KANGLISH_WORDS = {
-    "namaskara", "namaskar", "hegiddira", "hegiddiri", "hegiddeera", "chennagidiya",
-    "chennagiddene", "chennagide", "enu", "yenu", "beku", "beda", "houdu", "illa",
-    "gottu", "gottilla", "banni", "hogi", "madbeku", "madona", "madtidini", "madtivi",
-    "nodona", "nodi", "hege", "elli", "yaake", "yavaga", "nanna", "nimma", "namma",
-    "avaru", "ivaru", "kelasa", "oota", "aayitha", "aithu", "dayavittu", "dhanyavadagalu",
-    "dhanyavada", "tumba", "swalpa", "ondhu", "eradu", "muru", "naale", "ivathu",
-    "matte", "kodu", "togo", "helu", "keli", "kelsa", "guru", "maga", "machha"
+    "namaskara", "namaskar", "hegiddira", "hegiddiri", "hegiddeera", "hegide", "hegidira",
+    "chennagidiya", "chennagiddene", "chennagide", "enu", "yenu", "beku", "beda", "houdu", "illa",
+    "gottu", "gottilla", "gotta", "banni", "hogi", "madbeku", "madona", "madtidini", "madthini", "madtivi",
+    "nodona", "nodi", "hege", "elli", "yaake", "yake", "yavaga", "nanna", "nimma", "namma",
+    "avaru", "ivaru", "nanu", "neevu", "naavu", "kelasa", "kelsa", "oota", "aayitha", "aithu", "ayta",
+    "dayavittu", "dhanyavadagalu", "dhanyavada", "tumba", "thumba", "swalpa", "ondhu", "eradu", "muru",
+    "naale", "ivathu", "ivattu", "matte", "kodu", "togo", "helu", "keli", "kelsa", "guru", "maga",
+    "machha", "ide", "idya", "alla", "adre", "aadre", "eshtu", "ishtena", "bekilla"
 }
 
 def analyze_multilingual_content(text: str) -> Tuple[str, str, dict]:

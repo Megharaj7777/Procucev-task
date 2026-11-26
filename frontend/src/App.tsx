@@ -107,23 +107,51 @@ export function App() {
     if (language) {
       setDetectedLanguage(language);
     } else {
-      // Automatic Hinglish / Kanglish / Hindi / Kannada / English detection
+      const KANGLISH_MARKERS = new Set([
+        'namaskara', 'namaskar', 'hegiddira', 'hegiddiri', 'hegide', 'chennagide',
+        'chennagidiya', 'tumba', 'thumba', 'swalpa', 'kelsa', 'kelasa', 'ide',
+        'illa', 'beku', 'beda', 'houdu', 'madbeku', 'madona', 'madtidini',
+        'madthini', 'nodona', 'yenu', 'enu', 'yaake', 'yake', 'yavaga',
+        'nanna', 'namma', 'nimma', 'avaru', 'ivaru', 'nanu', 'neevu',
+        'oota', 'aayitha', 'aitha', 'ayta', 'dayavittu', 'dhanyavada',
+        'guru', 'maga', 'machha'
+      ]);
+
+      const HINGLISH_MARKERS = new Set([
+        'hai', 'ho', 'hain', 'kya', 'kyun', 'nahi', 'nahin', 'mera', 'meri',
+        'aap', 'tum', 'kaise', 'karna', 'karo', 'raha', 'rahe', 'tha', 'thi',
+        'hoga', 'bhi', 'toh', 'aur', 'lekin', 'hum', 'yeh', 'woh', 'kuch',
+        'bahut', 'bohot', 'theek', 'namaste', 'shukriya', 'dhanyawad'
+      ]);
+
       const hasDevanagari = /[\u0900-\u097F]/.test(text);
       const hasKannada = /[\u0C80-\u0CFF]/.test(text);
       const hasLatin = /[a-zA-Z]/.test(text);
+      const words = text.toLowerCase().match(/[a-z]+/g) || [];
+      const hasKanglishWord = words.some((w) => KANGLISH_MARKERS.has(w));
+      const hasHinglishWord = words.some((w) => HINGLISH_MARKERS.has(w));
+
       if (hasKannada && hasLatin) {
         setDetectedLanguage('Kanglish (Kannada + English)');
       } else if (hasKannada) {
         setDetectedLanguage('Kannada (ಕನ್ನಡ)');
+      } else if (hasKanglishWord) {
+        setDetectedLanguage('Kanglish (Code-Mixed)');
       } else if (hasDevanagari && hasLatin) {
         setDetectedLanguage('Hinglish (Hindi + English)');
       } else if (hasDevanagari) {
         setDetectedLanguage('Hindi (Devanagari)');
+      } else if (hasHinglishWord) {
+        setDetectedLanguage('Hinglish (Code-Mixed)');
+      } else if (selectedLanguage === 'kn-en') {
+        setDetectedLanguage('Kanglish (Kannada + English)');
+      } else if (selectedLanguage === 'hi-en') {
+        setDetectedLanguage('Hinglish (Hindi + English)');
       } else if (hasLatin) {
-        setDetectedLanguage('Multilingual / Code-Mixed');
+        setDetectedLanguage('English');
       }
     }
-  }, []);
+  }, [selectedLanguage]);
 
   const handleRecordingComplete = (text: string, duration: number, _engine: string) => {
     setSessionDuration(duration);
@@ -141,10 +169,25 @@ export function App() {
   }) => {
     setIsSaving(true);
     try {
+      let langCode = 'hi-en';
+      const lower = (payload.language || '').toLowerCase();
+      if (lower.includes('kanglish')) {
+        langCode = 'kn-en';
+      } else if (lower.includes('kannada')) {
+        langCode = 'kn';
+      } else if (lower.includes('hinglish')) {
+        langCode = 'hi-en';
+      } else if (lower.includes('hindi')) {
+        langCode = 'hi';
+      } else if (lower.includes('english')) {
+        langCode = 'en';
+      }
+
       await createTranscription({
         title: payload.title,
         content: payload.content,
         language: payload.language,
+        language_code: langCode,
         duration: payload.duration,
         engine: activeEngine,
         status: 'completed',

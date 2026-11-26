@@ -149,15 +149,17 @@ export class SpeechController {
     this.recognition.interimResults = true;
     
     // Choose speech recognition language hint
-    if (this.lang === 'kn' || this.lang === 'kn-en') {
-      this.recognition.lang = 'kn-IN';
-    } else if (this.lang === 'hi' || this.lang === 'hi-en') {
-      this.recognition.lang = 'hi-IN';
-    } else if (this.lang === 'en') {
+    if (this.lang === 'kn') {
+      this.recognition.lang = 'kn-IN'; // Pure Kannada script recognition
+    } else if (this.lang === 'hi') {
+      this.recognition.lang = 'hi-IN'; // Pure Hindi Devanagari recognition
+    } else if (this.lang === 'kn-en') {
+      // Chrome's en-IN handles Indian code-mixing (Kanglish) seamlessly without breaking
+      this.recognition.lang = 'en-IN';
+    } else if (this.lang === 'hi-en') {
       this.recognition.lang = 'en-IN';
     } else {
-      // Default to Indian English / Multilingual
-      this.recognition.lang = 'en-IN';
+      this.recognition.lang = 'en-US';
     }
 
     let currentSessionText = '';
