@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: procucev-multilingual-stt
+    env: docker
+    dockerfilePath: Dockerfile
+    plan: free
+    region: oregon
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: procucev-postgres
+          property: connectionString
+      - key: DEFAULT_STT_ENGINE
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+
+databases:
+  - name: procucev-postgres
+    databaseName: procucev_transcriptions
+    user: postgres
+    plan: free
+    region: oregon
