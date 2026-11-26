@@ -1,11 +1,7 @@
 import os
-import sys
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-
-# Add backend directory to sys.path to leverage shared components
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "backend")))
 
 from app.config import settings
 from app.database import init_db
@@ -15,9 +11,9 @@ from app.services.centrifugo_manager import centrifugo_manager
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Initialize Shared DB tables
+    # Initialize Shared Relational DB
     await init_db()
-    # Connect to Redis Event Queue & Cache
+    # Connect to Redis
     await redis_manager.connect()
     yield
     await redis_manager.close()
@@ -25,7 +21,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="Microservice 1: Speech & Ingestion Service",
     version="1.0.0",
-    description="Real-time Audio Streaming, Chunk Ingestion, Gemini/Whisper STT Workers & Centrifugo Pub/Sub",
+    description="Real-time Audio Streaming, Chunk Ingestion, Gemini & Whisper STT Workers, and Centrifugo Pub/Sub",
     lifespan=lifespan
 )
 
@@ -37,17 +33,18 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Mount speech websocket router
+# WebSocket streaming router
 app.include_router(websocket.router)
 
 @app.get("/health")
-async def health():
+async def health_check():
     return {
         "service": "speech-service",
         "port": int(os.getenv("PORT", 8001)),
         "status": "healthy",
         "redis_connected": redis_manager.is_connected,
-        "centrifugo_url": centrifugo_manager.api_url
+        "centrifugo_url": centrifugo_manager.api_url,
+        "default_engine": settings.DEFAULT_STT_ENGINE
     }
 
 if __name__ == "__main__":

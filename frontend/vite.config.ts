@@ -11,12 +11,14 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
+      // Route CRUD & Analytics to Microservice 2 (dashboard-service on 8002)
       '/api': {
-        target: 'http://localhost:8000',
+        target: 'http://localhost:8002',
         changeOrigin: true,
       },
+      // Route Real-time Audio WebSocket to Microservice 1 (speech-service on 8001)
       '/ws': {
-        target: 'ws://localhost:8000',
+        target: 'ws://localhost:8001',
         ws: true,
       },
     },

@@ -7,11 +7,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Python requirements
-COPY backend/requirements.txt ./
-RUN pip install --no-cache-dir -r requirements.txt redis
+COPY services/dashboard-service/requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy shared backend code and service entrypoint
-COPY backend/app ./app
+# Copy microservice code
+COPY services/dashboard-service/app ./app
 COPY services/dashboard-service/main.py ./main.py
 
 ENV PYTHONUNBUFFERED=1 \

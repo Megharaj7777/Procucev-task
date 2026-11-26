@@ -6,33 +6,29 @@ RUN npm install
 COPY frontend/ ./
 RUN npm run build
 
-# Stage 2: Runtime Backend & Static Serving
+# Stage 2: Runtime Dashboard Microservice with Static Serving
 FROM python:3.11-slim AS runner
 WORKDIR /app
 
-# Install system dependencies including ffmpeg for audio processing
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    ffmpeg \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Python requirements
-COPY backend/requirements.txt ./
+COPY services/dashboard-service/requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy backend application
-COPY backend/app ./app
-COPY backend/pytest.ini ./
+COPY services/dashboard-service/app ./app
+COPY services/dashboard-service/main.py ./main.py
 
-# Copy built frontend assets from stage 1
+# Copy built frontend assets
 COPY --from=frontend-builder /app/frontend/dist /frontend/dist
 
-# Environment configurations
 ENV PYTHONUNBUFFERED=1 \
-    PORT=8000 \
+    PORT=8002 \
     DATABASE_URL="sqlite+aiosqlite:///./transcriptions.db" \
-    UPLOAD_DIR="./uploads"
+    REDIS_URL="redis://redis:6379/0" \
+    CENTRIFUGO_API_URL="http://centrifugo:8000/api"
 
-EXPOSE 8000
+EXPOSE 8002
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8002"]

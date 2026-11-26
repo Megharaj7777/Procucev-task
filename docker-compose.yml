@@ -97,7 +97,7 @@ services:
     container_name: procucev_unified_gateway
     restart: always
     ports:
-      - "8080:8000"
+      - "8080:8002"
     environment:
       - DATABASE_URL=postgresql+asyncpg://postgres:postgrespassword@postgres:5432/procucev_shared_db
       - REDIS_URL=redis://redis:6379/0
