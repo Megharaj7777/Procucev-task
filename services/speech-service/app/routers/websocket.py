@@ -21,7 +21,7 @@ router = APIRouter(tags=["realtime-websocket"])
 @router.websocket("/ws/transcribe")
 async def websocket_realtime_transcription(
     websocket: WebSocket,
-    engine: str = Query("gemini"),
+    engine: str = Query("whisper_groq"),
     lang: str = Query("hi-en"),
     api_key: Optional[str] = Query(None)
 ):

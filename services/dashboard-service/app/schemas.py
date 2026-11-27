@@ -9,7 +9,7 @@ class TranscriptionBase(BaseModel):
     language_code: Optional[str] = None
     duration: Optional[float] = 0.0
     word_count: Optional[int] = None
-    engine: Optional[str] = "gemini"
+    engine: Optional[str] = "whisper_groq"
     notes: Optional[str] = None
     status: Optional[str] = "completed"
     segment_data: Optional[List[Dict[str, Any]]] = None

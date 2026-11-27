@@ -9,7 +9,8 @@ class BaseSTTService(ABC):
         self,
         audio_data: bytes,
         mime_type: str = "audio/webm",
-        language_hint: Optional[str] = "hi-en"
+        language_hint: Optional[str] = "hi-en",
+        filename: Optional[str] = None
     ) -> Dict[str, Any]:
         """Transcribe an audio chunk or full clip"""
         pass

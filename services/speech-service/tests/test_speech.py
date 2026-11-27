@@ -9,20 +9,15 @@ def anyio_backend():
 
 @pytest.mark.asyncio
 async def test_speech_language_detection():
-    # Kanglish detection
-    label, code, stats = analyze_multilingual_content("Namaskara everyone, ee project tumba important ide, please test properly.")
-    assert "Kanglish" in label
-    assert code == "kn-en"
-
-    # Kannada Script
-    label, code, stats = analyze_multilingual_content("ನಮಸ್ಕಾರ, ನೀವು ಹೇಗಿದ್ದೀರಾ?")
-    assert "Kannada" in label
-    assert code == "kn"
-
-    # Hinglish detection
+    # Hinglish detection (Romanized Hindi + English)
     label, code, stats = analyze_multilingual_content("Yeh project bohot important hai, we will complete the assignment today.")
     assert "Hinglish" in label
     assert code == "hi-en"
+
+    # Hindi Devanagari Script
+    label, code, stats = analyze_multilingual_content("नमस्ते, आप कैसे हैं? हम आज काम करेंगे।")
+    assert "Hindi" in label
+    assert code == "hi"
 
     # Pure English
     label, code, stats = analyze_multilingual_content("Welcome to real-time speech to text transcription.")
@@ -41,4 +36,3 @@ async def test_audio_job_queue_and_centrifugo():
     # Test Centrifugo publish
     res = await centrifugo_manager.publish("transcriptions:test_1", {"type": "test"})
     assert isinstance(res, bool)
-

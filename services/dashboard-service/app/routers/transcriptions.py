@@ -128,9 +128,7 @@ async def create_transcription(
         lang_code = detected_code
     elif not lang_code:
         label_lower = lang_label.lower()
-        if "kanglish" in label_lower:
-            lang_code = "kn-en"
-        elif "kannada" in label_lower:
+        if "kannada" in label_lower:
             lang_code = "kn"
         elif "hinglish" in label_lower:
             lang_code = "hi-en"
@@ -156,7 +154,7 @@ async def create_transcription(
         duration=payload.duration or 0.0,
         word_count=payload.word_count or words,
         audio_path=payload.audio_path,
-        engine=payload.engine or "gemini",
+        engine=payload.engine or "whisper_groq",
         status=payload.status or "completed",
         notes=payload.notes,
         segment_data=payload.segment_data
@@ -209,9 +207,7 @@ async def update_transcription(
     if payload.language is not None:
         item.language = payload.language
         label_lower = payload.language.lower()
-        if "kanglish" in label_lower:
-            item.language_code = "kn-en"
-        elif "kannada" in label_lower:
+        if "kannada" in label_lower:
             item.language_code = "kn"
         elif "hinglish" in label_lower:
             item.language_code = "hi-en"

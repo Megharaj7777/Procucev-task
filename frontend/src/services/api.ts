@@ -85,3 +85,44 @@ export async function fetchStats(): Promise<StatsResponse> {
   }
   return res.json();
 }
+
+export async function fetchSTTEngines(): Promise<{ engines: any[]; default_engine: string }> {
+  const res = await fetch(`${API_BASE}/stt/engines`);
+  if (!res.ok) {
+    throw new Error(`Failed to fetch STT engines: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function testGroqConnection(): Promise<any> {
+  const res = await fetch(`${API_BASE}/stt/test-groq`, { method: 'POST' });
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.detail || 'Groq API test failed');
+  }
+  return data;
+}
+
+export async function transcribeAudioFile(
+  file: File,
+  engine: string = 'whisper_groq',
+  lang: string = 'hi-en',
+  title?: string
+): Promise<any> {
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('engine', engine);
+  formData.append('lang', lang);
+  if (title) formData.append('title', title);
+  formData.append('save_to_db', 'true');
+
+  const res = await fetch(`${API_BASE}/transcribe`, {
+    method: 'POST',
+    body: formData,
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.detail || 'Audio file transcription failed');
+  }
+  return data;
+}

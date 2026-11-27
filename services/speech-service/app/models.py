@@ -10,12 +10,12 @@ class Transcription(Base):
     session_id = Column(String(64), unique=True, index=True, default=lambda: str(uuid.uuid4()))
     title = Column(String(255), nullable=False, default="Untitled Transcription")
     content = Column(Text, nullable=False, default="")
-    language = Column(String(64), nullable=False, default="Multilingual (Hindi-English)")
+    language = Column(String(64), nullable=False, default="Hinglish (Hindi-English)")
     language_code = Column(String(16), nullable=False, default="hi-en")
     duration = Column(Float, nullable=False, default=0.0) # in seconds
     word_count = Column(Integer, nullable=False, default=0)
     audio_path = Column(String(512), nullable=True) # local file path or URL
-    engine = Column(String(64), nullable=False, default="gemini")
+    engine = Column(String(64), nullable=False, default="whisper_groq")
     status = Column(String(32), nullable=False, default="completed") # processing, completed, edited, failed
     notes = Column(Text, nullable=True) # User-added tags or notes
     segment_data = Column(JSON, nullable=True) # Optional timestamps & words breakdown

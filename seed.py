@@ -10,36 +10,36 @@ from app.services.language_detect import analyze_multilingual_content
 
 SEED_DATA = [
     {
-        "title": "Bangalore Tech Sync (Kanglish)",
-        "content": "Namaskara everyone, ee project tumba important ide. Today we will complete the real-time transcription and deploy on cloud.",
-        "duration": 22.4,
-        "engine": "gemini",
-        "notes": "Bangalore engineering standup"
-    },
-    {
-        "title": "Kannada Speech Demo",
-        "content": "ನಮಸ್ಕಾರ, ನಿಮ್ಮ ಅಪ್ಲಿಕೇಶನ್ ತುಂಬಾ ಚೆನ್ನಾಗಿದೆ. Real-time transcription latency is very fast.",
-        "duration": 18.0,
-        "engine": "whisper_groq",
-        "notes": "Customer review in Kannada & English"
-    },
-    {
         "title": "Hindi-English Sprint Planning",
         "content": "Good morning team, aaj hum multilingual transcription model evaluate karenge and latency optimize karenge. Let's finish sprint goals today.",
         "duration": 19.5,
-        "engine": "gemini",
+        "engine": "whisper_groq",
         "notes": "Engineering backlog grooming"
     },
     {
         "title": "Hinglish Product Architecture",
         "content": "Yeh feature users ke liye bohot zaroori hai, especially Indian market ke code-mixed Hinglish speech scenarios mein.",
         "duration": 15.6,
-        "engine": "gemini",
+        "engine": "whisper_groq",
         "notes": "AI product strategy"
     },
     {
-        "title": "Tech Hiring Discussion (Kanglish)",
-        "content": "Interview dalli Kannada and English code-mixing check madtidini, model accuracy is impressive.",
+        "title": "Customer Feedback (Hindi Devanagari)",
+        "content": "नमस्ते, आपका रियल-टाइम स्पीच ट्रांसक्रिप्शन सिस्टम बहुत तेज़ और सटीक है। Congratulations to the team.",
+        "duration": 14.2,
+        "engine": "whisper_groq",
+        "notes": "Hindi customer feedback"
+    },
+    {
+        "title": "DevOps Cloud Deployment Standup",
+        "content": "Railway par deployment complete ho gaya hai and all health checks are passing. Docker containers are running properly.",
+        "duration": 17.8,
+        "engine": "whisper_groq",
+        "notes": "DevOps cloud review"
+    },
+    {
+        "title": "Engineering Technical Discussion",
+        "content": "Humne Groq Whisper Large-v3 integrate kar liya hai, which gives sub-second transcription with zero latency.",
         "duration": 13.5,
         "engine": "browser_webspeech",
         "notes": "AI hiring evaluation"
@@ -49,7 +49,7 @@ SEED_DATA = [
 async def seed():
     await init_db()
     async with AsyncSessionLocal() as session:
-        print("🌱 Seeding realistic multilingual transcription records into shared database...")
+        print("🌱 Seeding realistic Hindi/English Hinglish records into database...")
         for data in SEED_DATA:
             content = data["content"]
             lang_label, lang_code, _ = analyze_multilingual_content(content)
@@ -67,10 +67,8 @@ async def seed():
                 status="completed"
             )
             session.add(record)
-        
         await session.commit()
-        print(f"✅ Successfully seeded {len(SEED_DATA)} multilingual records into shared database!")
+        print("✅ Seeding completed successfully!")
 
 if __name__ == "__main__":
     asyncio.run(seed())
-

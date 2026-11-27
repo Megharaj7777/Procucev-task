@@ -26,7 +26,15 @@ frontend/.vite/
 
 # Environment variables
 .env
-.env.local
+.env.*
+*/.env
+*/*/.env
+services/*/.env
+
+# Uploads
+uploads/*
+!uploads/.gitkeep
+services/*/uploads/
 
 # IDE
 .idea/

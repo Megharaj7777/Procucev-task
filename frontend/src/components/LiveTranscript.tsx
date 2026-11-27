@@ -59,11 +59,8 @@ export const LiveTranscript: React.FC<LiveTranscriptProps> = ({
 
   const getLanguageBadge = (lang: string) => {
     const lower = (lang || '').toLowerCase();
-    if (lower.includes('kanglish')) {
-      return 'bg-purple-500/15 text-purple-300 border-purple-500/30';
-    }
     if (lower.includes('kannada')) {
-      return 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30';
+      return 'bg-purple-500/15 text-purple-300 border-purple-500/30';
     }
     if (lower.includes('hinglish') || lower.includes('mixed')) {
       return 'bg-amber-500/15 text-amber-300 border-amber-500/30';

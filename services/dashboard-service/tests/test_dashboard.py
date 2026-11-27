@@ -21,16 +21,16 @@ async def test_dashboard_crud_and_caching():
 
         # 1. CREATE
         new_item = {
-            "title": "Kanglish Test Meeting",
-            "content": "Namaskara, ee task tumba important ide. Let's finish the test.",
+            "title": "Hinglish Test Meeting",
+            "content": "Yeh task bohot important hai, we must finish the test today.",
             "duration": 15.0
         }
         create_res = await client.post("/api/transcriptions", json=new_item)
         assert create_res.status_code == 201
         created = create_res.json()
         item_id = created["id"]
-        assert created["language_code"] == "kn-en"
-        assert "Kanglish" in created["language"]
+        assert created["language_code"] == "hi-en"
+        assert "Hinglish" in created["language"]
 
         # 2. READ (List)
         list_res = await client.get("/api/transcriptions?page=1&limit=10")
@@ -44,7 +44,7 @@ async def test_dashboard_crud_and_caching():
 
         # 4. UPDATE
         update_res = await client.put(f"/api/transcriptions/{item_id}", json={
-            "title": "Updated Kanglish Meeting",
+            "title": "Updated Hinglish Meeting",
             "notes": "Verified by test suite"
         })
         assert update_res.status_code == 200
@@ -53,4 +53,3 @@ async def test_dashboard_crud_and_caching():
         # 5. DELETE
         del_res = await client.delete(f"/api/transcriptions/{item_id}")
         assert del_res.status_code == 200
-

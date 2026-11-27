@@ -139,7 +139,7 @@ export class SpeechController {
 
     if (!SpeechRecognition) {
       this.callbacks.onError(
-        'Web Speech API is not supported in this browser. Please use Chrome/Edge or select the Gemini Live backend engine.'
+        'Web Speech API is not supported in this browser. Please use Chrome/Edge or select the Groq Whisper backend engine.'
       );
       return;
     }
@@ -147,17 +147,14 @@ export class SpeechController {
     this.recognition = new SpeechRecognition();
     this.recognition.continuous = true;
     this.recognition.interimResults = true;
-    
+
     // Choose speech recognition language hint
     if (this.lang === 'kn') {
       this.recognition.lang = 'kn-IN'; // Pure Kannada script recognition
     } else if (this.lang === 'hi') {
       this.recognition.lang = 'hi-IN'; // Pure Hindi Devanagari recognition
-    } else if (this.lang === 'kn-en') {
-      // Chrome's en-IN handles Indian code-mixing (Kanglish) seamlessly without breaking
-      this.recognition.lang = 'en-IN';
     } else if (this.lang === 'hi-en') {
-      this.recognition.lang = 'en-IN';
+      this.recognition.lang = 'en-IN'; // Indian English/Hinglish bilingual locale
     } else {
       this.recognition.lang = 'en-US';
     }

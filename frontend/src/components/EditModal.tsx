@@ -109,9 +109,8 @@ export const EditModal: React.FC<EditModalProps> = ({
                 onChange={(e) => setLanguage(e.target.value)}
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500"
               >
-                <option value="Kanglish (Kannada + English)">Kanglish (Kannada + English)</option>
+                <option value="Kannada (ಕನ್ನಡ)">Kannada (ಕನ್ನಡ)</option>
                 <option value="Hinglish (Hindi + English)">Hinglish (Hindi + English)</option>
-                <option value="Kannada">Kannada (ಕನ್ನಡ)</option>
                 <option value="Hindi">Hindi (हिन्दी)</option>
                 <option value="English">English</option>
                 <option value="Multilingual">Multilingual</option>

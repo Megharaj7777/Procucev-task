@@ -103,11 +103,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
   const getLanguageBadge = (lang: string) => {
     const lower = (lang || '').toLowerCase();
-    if (lower.includes('kanglish')) {
-      return 'bg-purple-500/15 text-purple-300 border-purple-500/30';
-    }
     if (lower.includes('kannada')) {
-      return 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30';
+      return 'bg-purple-500/15 text-purple-300 border-purple-500/30';
     }
     if (lower.includes('hinglish') || lower.includes('mixed')) {
       return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
@@ -149,14 +146,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
               All
             </button>
             <button
-              onClick={() => handleFilterTab('kn-en')}
+              onClick={() => handleFilterTab('kn')}
               className={`px-3 py-1.5 rounded-lg transition-colors ${
-                activeLangTab === 'kn-en'
+                activeLangTab === 'kn'
                   ? 'bg-purple-600 text-white'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              Kanglish
+              Kannada
             </button>
             <button
               onClick={() => handleFilterTab('hi-en')}
@@ -167,6 +164,26 @@ export const Dashboard: React.FC<DashboardProps> = ({
               }`}
             >
               Hinglish
+            </button>
+            <button
+              onClick={() => handleFilterTab('hi')}
+              className={`px-3 py-1.5 rounded-lg transition-colors ${
+                activeLangTab === 'hi'
+                  ? 'bg-emerald-600 text-white'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Hindi
+            </button>
+            <button
+              onClick={() => handleFilterTab('en')}
+              className={`px-3 py-1.5 rounded-lg transition-colors ${
+                activeLangTab === 'en'
+                  ? 'bg-blue-600 text-white'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              English
             </button>
             <button
               onClick={() => handleFilterTab('kn')}

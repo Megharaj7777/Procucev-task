@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.database import init_db
-from app.routers import websocket
+from app.routers import transcriptions, stats, stt, websocket
 from app.services.redis_manager import redis_manager
 from app.services.centrifugo_manager import centrifugo_manager
 
@@ -19,9 +19,9 @@ async def lifespan(app: FastAPI):
     await redis_manager.close()
 
 app = FastAPI(
-    title="Microservice 1: Speech & Ingestion Service",
+    title="Microservice 1: Speech Ingestion & STT Service",
     version="1.0.0",
-    description="Real-time Audio Streaming, Chunk Ingestion, Gemini & Whisper STT Workers, and Centrifugo Pub/Sub",
+    description="Real-time Audio Streaming, Chunk Ingestion, Groq Whisper STT Workers, Audio File Upload Transcribe, and Centrifugo Pub/Sub",
     lifespan=lifespan
 )
 
@@ -33,7 +33,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# WebSocket streaming router
+# Mount all routers
+app.include_router(transcriptions.router)
+app.include_router(stats.router)
+app.include_router(stt.router)
 app.include_router(websocket.router)
 
 @app.get("/health")
@@ -44,7 +47,8 @@ async def health_check():
         "status": "healthy",
         "redis_connected": redis_manager.is_connected,
         "centrifugo_url": centrifugo_manager.api_url,
-        "default_engine": settings.DEFAULT_STT_ENGINE
+        "default_engine": settings.DEFAULT_STT_ENGINE,
+        "groq_configured": bool(settings.GROQ_API_KEY)
     }
 
 if __name__ == "__main__":

@@ -11,9 +11,7 @@ services:
           name: procucev-postgres
           property: connectionString
       - key: DEFAULT_STT_ENGINE
-        value: gemini
-      - key: GEMINI_API_KEY
-        sync: false
+        value: whisper_groq
       - key: GROQ_API_KEY
         sync: false
 

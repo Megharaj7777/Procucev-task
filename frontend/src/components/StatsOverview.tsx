@@ -83,7 +83,7 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({ stats }) => {
               </span>
             ))
           ) : (
-            <span className="text-xs text-slate-500">Kanglish • Hinglish • Kannada • Hindi</span>
+            <span className="text-xs text-slate-500">Kannada • Hinglish • Hindi • English</span>
           )}
         </div>
         <p className="text-[11px] text-amber-400 mt-1">Code-mixing enabled</p>
