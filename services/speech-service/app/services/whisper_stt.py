@@ -72,7 +72,8 @@ MIME_TO_EXT = {
 
 class WhisperSTTService(BaseSTTService):
     def __init__(self, api_key: Optional[str] = None):
-        self.groq_api_key = api_key or settings.GROQ_API_KEY or os.getenv("GROQ_API_KEY", "")
+        raw_key = api_key or settings.GROQ_API_KEY or os.getenv("GROQ_API_KEY", "")
+        self.groq_api_key = raw_key.strip() if raw_key else ""
 
     def get_engine_name(self) -> str:
         return "Groq Whisper Large-v3"

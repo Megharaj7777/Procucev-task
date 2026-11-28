@@ -69,8 +69,9 @@ async def test_groq_connection():
         )
     try:
         import httpx
+        clean_key = (settings.GROQ_API_KEY or "").strip()
         async with httpx.AsyncClient(timeout=10.0) as client:
-            headers = {"Authorization": f"Bearer {settings.GROQ_API_KEY}"}
+            headers = {"Authorization": f"Bearer {clean_key}"}
             res = await client.get("https://api.groq.com/openai/v1/models", headers=headers)
             if res.status_code == 200:
                 return {

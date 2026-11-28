@@ -28,7 +28,7 @@ class Settings(BaseSettings):
     DEFAULT_STT_ENGINE: str = os.getenv("DEFAULT_STT_ENGINE", "whisper_groq")
     
     # Groq API Key (ultra-fast Whisper open-source hosting for Hindi & English)
-    GROQ_API_KEY: str = os.getenv("GROQ_API_KEY", "")
+    GROQ_API_KEY: str = os.getenv("GROQ_API_KEY", "").strip()
     
     # Redis & Centrifugo
     REDIS_URL: str = os.getenv("REDIS_URL", "redis://localhost:6379/0")
