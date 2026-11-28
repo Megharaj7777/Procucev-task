@@ -6,6 +6,7 @@ interface NavbarProps {
   setActiveTab: (tab: 'transcriber' | 'dashboard') => void;
   serverOnline: boolean;
   totalTranscriptions: number;
+  speechStatus?: { status: 'online' | 'offline' | 'standalone'; url?: string };
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -13,6 +14,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   setActiveTab,
   serverOnline,
   totalTranscriptions,
+  speechStatus,
 }) => {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md">
@@ -65,15 +67,45 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Server Status & Links */}
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-xs">
+        <div className="flex items-center gap-2 sm:gap-3">
+          {/* Database & CRUD Microservice (Port 8002) */}
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-xs shadow-sm" title="Dashboard & Database Microservice (Port 8002)">
             <span
               className={`w-2 h-2 rounded-full ${
                 serverOnline ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'
               }`}
             />
-            <span className="text-slate-300">
-              {serverOnline ? 'Database Live' : 'Connecting DB...'}
+            <span className="text-slate-300 font-medium">
+              {serverOnline ? 'Dashboard & DB' : 'DB Offline'}
+            </span>
+          </div>
+
+          {/* Speech-to-Text Microservice (Port 8001) */}
+          <div
+            className={`flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs shadow-sm transition-all ${
+              speechStatus?.status === 'online'
+                ? 'bg-emerald-950/40 border-emerald-800/60 text-emerald-300'
+                : speechStatus?.status === 'offline'
+                ? 'bg-rose-950/40 border-rose-800/60 text-rose-300 animate-pulse'
+                : 'bg-slate-900 border-slate-800 text-slate-300'
+            }`}
+            title={speechStatus?.url ? `Speech Microservice (${speechStatus.url})` : 'Speech Microservice Engine'}
+          >
+            <span
+              className={`w-2 h-2 rounded-full ${
+                speechStatus?.status === 'online'
+                  ? 'bg-emerald-400 animate-pulse'
+                  : speechStatus?.status === 'offline'
+                  ? 'bg-rose-500'
+                  : 'bg-indigo-400'
+              }`}
+            />
+            <span className="font-medium">
+              {speechStatus?.status === 'online'
+                ? 'Speech: Online'
+                : speechStatus?.status === 'offline'
+                ? 'Speech: Stopped'
+                : 'Speech: Ready'}
             </span>
           </div>
 

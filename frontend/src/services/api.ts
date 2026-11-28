@@ -126,3 +126,18 @@ export async function transcribeAudioFile(
   }
   return data;
 }
+
+export async function fetchSpeechStatus(): Promise<{
+  status: 'online' | 'offline' | 'standalone';
+  url?: string;
+  service?: string;
+  error?: string;
+}> {
+  try {
+    const res = await fetch(`${API_BASE}/speech-status`);
+    if (!res.ok) return { status: 'offline' };
+    return res.json();
+  } catch {
+    return { status: 'offline' };
+  }
+}

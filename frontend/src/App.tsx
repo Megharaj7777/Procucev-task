@@ -12,6 +12,7 @@ import {
   updateTranscription,
   deleteTranscription,
   fetchStats,
+  fetchSpeechStatus,
 } from './services/api';
 import type {
   Transcription,
@@ -26,6 +27,7 @@ import { centrifugoClient } from './services/centrifugoClient';
 export function App() {
   const [activeTab, setActiveTab] = useState<'transcriber' | 'dashboard'>('transcriber');
   const [serverOnline, setServerOnline] = useState<boolean>(false);
+  const [speechStatus, setSpeechStatus] = useState<{ status: 'online' | 'offline' | 'standalone'; url?: string }>({ status: 'standalone' });
 
   // STT State
   const [activeEngine, setActiveEngine] = useState<string>('whisper_groq');
@@ -101,6 +103,18 @@ export function App() {
     loadTranscriptions();
     loadStats();
 
+    // Check speech microservice status immediately and every 5 seconds
+    const checkSpeech = async () => {
+      try {
+        const s = await fetchSpeechStatus();
+        setSpeechStatus(s);
+      } catch {
+        setSpeechStatus({ status: 'offline' });
+      }
+    };
+    checkSpeech();
+    const speechPollInterval = setInterval(checkSpeech, 5000);
+
     // Initialize Centrifugo Real-Time Messaging Client
     centrifugoClient.init();
 
@@ -112,6 +126,7 @@ export function App() {
     });
 
     return () => {
+      clearInterval(speechPollInterval);
       unsubscribe();
     };
   }, [loadTranscriptions, loadStats]);
@@ -254,6 +269,7 @@ export function App() {
         setActiveTab={setActiveTab}
         serverOnline={serverOnline}
         totalTranscriptions={totalRecords}
+        speechStatus={speechStatus}
       />
 
       {/* Main Content Area */}

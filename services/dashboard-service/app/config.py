@@ -30,6 +30,9 @@ class Settings(BaseSettings):
     # Groq API Key (ultra-fast Whisper open-source hosting for Hindi & English)
     GROQ_API_KEY: str = os.getenv("GROQ_API_KEY", "").strip()
     
+    # Inter-service communication: Speech Microservice URL
+    SPEECH_SERVICE_URL: str = os.getenv("SPEECH_SERVICE_URL", "").strip()
+    
     # Redis & Centrifugo
     REDIS_URL: str = os.getenv("REDIS_URL", "redis://localhost:6379/0")
     CENTRIFUGO_API_URL: str = os.getenv("CENTRIFUGO_API_URL", "http://localhost:8000/api")

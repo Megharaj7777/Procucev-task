@@ -94,9 +94,10 @@ export const AudioRecorder: React.FC<AudioRecorderProps> = ({
     setApiStatusMsg({ text: `Testing Groq Whisper Large-v3 API connection...`, type: 'loading' });
     try {
       const res = await testGroqConnection();
-      setApiStatusMsg({ text: `Groq Whisper Online: ${res.message || 'Ready for inference'}`, type: 'success' });
+      const badge = res.proxied_via ? ` (${res.proxied_via})` : '';
+      setApiStatusMsg({ text: `Groq Whisper Online: ${res.message || 'Ready for inference'}${badge}`, type: 'success' });
     } catch (e: any) {
-      setApiStatusMsg({ text: `Groq Error: ${e.message}`, type: 'error' });
+      setApiStatusMsg({ text: `Connection status: ${e.message}`, type: 'error' });
     }
   };
 
